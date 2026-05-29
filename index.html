@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!-- Kept in sync with slate-dashboard.html — compare or edit both before publishing. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client-Specific Slate Reporting Dashboard (Demo)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="slate-dashboard.css" />
+  </head>
+  <body>
+    <div id="dashboard-pdf-root" class="dashboard-pdf-root">
+    <header class="top-bar">
+      <div class="top-bar__brand">
+        <span class="logo-grid" aria-hidden="true"></span>
+        <h1 class="top-bar__title">Client-Specific Slate Reporting Dashboard <span class="demo-badge">Demo</span></h1>
+      </div>
+      <div class="top-bar__actions">
+        <div class="top-bar__pdf-wrap pdf-exclude">
+          <button
+            type="button"
+            class="btn btn--pdf"
+            id="btn-export-pdf"
+            aria-describedby="pdf-export-hint"
+            title="Opens a print window. Allow pop-ups for this site if nothing happens."
+          >
+            Export PDF
+          </button>
+          <p class="top-bar__pdf-hint" id="pdf-export-hint">
+            Allow pop-ups for your Domo domain so the print window can open. In the system print dialog, choose
+            <strong>Save as PDF</strong> or <strong>Microsoft Print to PDF</strong>.
+          </p>
+        </div>
+        <label class="toggle pdf-exclude">
+          <span class="toggle__label">Custom Site</span>
+          <input type="checkbox" class="toggle__input" id="custom-site" checked />
+          <span class="toggle__track" aria-hidden="true"></span>
+        </label>
+        <div class="user-block pdf-exclude">
+          <div class="user-block__text">
+            <span class="user-block__name">Admin User</span>
+            <span class="user-block__role">Administrator</span>
+          </div>
+          <div class="user-block__avatar" aria-hidden="true">AU</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main" id="slate-main" aria-busy="true">
+      <div class="slate-loading-bar pdf-exclude" id="slate-loading-bar" aria-hidden="false">
+        <div class="slate-loading-bar__fill"></div>
+      </div>
+      <div class="slate-error-wrap pdf-exclude" id="slate-error-wrap" role="alert" hidden>
+        <p class="slate-error" id="slate-error"></p>
+        <button type="button" class="btn btn--retry" id="slate-retry">Retry</button>
+      </div>
+      <section class="panel panel--filters" aria-labelledby="filters-heading">
+        <h2 id="filters-heading" class="section-title">Filters</h2>
+        <div class="filters-row">
+          <div class="field">
+            <label for="start-date">Start Date</label>
+            <input type="date" id="start-date" value="2026-04-06" />
+          </div>
+          <div class="field">
+            <label for="end-date">End Date</label>
+            <input type="date" id="end-date" value="2026-04-12" />
+          </div>
+          <div class="field">
+            <label for="quick-select">Quick Select</label>
+            <select id="quick-select"></select>
+          </div>
+          <div class="field">
+            <label for="client-partition">Client partition</label>
+            <select id="client-partition">
+              <option value="Cal Poly Humboldt" selected>Cal Poly Humboldt</option>
+              <option value="WPUNJ">WPUNJ (William Paterson)</option>
+            </select>
+          </div>
+          <div class="filters-row__buttons">
+            <button type="button" class="btn btn--primary" id="btn-apply">Apply</button>
+            <button type="button" class="btn btn--dark" id="btn-reset">Reset</button>
+          </div>
+        </div>
+        <p class="date-range-pill" id="date-range-display">
+          <span>Date Range: Apr 6, 2026 - Apr 12, 2026</span>
+          <button type="button" class="date-range-pill__clear" id="clear-range" aria-label="Clear date range">×</button>
+        </p>
+      </section>
+
+      <section class="section-block" aria-labelledby="total-metrics-heading">
+        <h2 id="total-metrics-heading" class="section-title">Total Metrics Summary</h2>
+        <p class="section-sub">Aggregate performance across the entire selected date range.</p>
+        <div class="kpi-row kpi-row--simple">
+          <article class="kpi-card kpi-card--plain">
+            <span class="kpi-card__label">Total Calls Made</span>
+            <span class="kpi-card__value" id="kpi-total-calls">—</span>
+          </article>
+          <article class="kpi-card kpi-card--plain">
+            <span class="kpi-card__label">Avg Contact Rate</span>
+            <span class="kpi-card__value" id="kpi-avg-contact">—</span>
+          </article>
+          <article class="kpi-card kpi-card--plain">
+            <span class="kpi-card__label">Total Applications</span>
+            <span class="kpi-card__value" id="kpi-apps">—</span>
+          </article>
+          <article class="kpi-card kpi-card--plain">
+            <span class="kpi-card__label">Total Transcripts</span>
+            <span class="kpi-card__value" id="kpi-transcripts">—</span>
+          </article>
+          <article class="kpi-card kpi-card--plain">
+            <span class="kpi-card__label">Total Deposits</span>
+            <span class="kpi-card__value" id="kpi-deposits">—</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="trends-heading">
+        <h2 id="trends-heading" class="section-title">Weekly Trends &amp; Performance</h2>
+        <p class="section-sub">Week-by-week comparison of contact rate and outreach volume.</p>
+        <div id="dashboard-charts-observe-root" class="dashboard-charts-observe">
+          <div class="panel panel--charts">
+            <div class="chart-box" id="chart-box-line">
+              <div class="chart-box__inner">
+                <canvas id="chart-contact-rate" aria-label="Contact rate by week"></canvas>
+                <div class="chart-empty" id="chart-empty-line" hidden>
+                  <p class="chart-empty__title">No trend data</p>
+                  <p class="chart-empty__hint">Widen the date range or add rows with contact dates.</p>
+                </div>
+              </div>
+            </div>
+            <div class="chart-box" id="chart-box-bar">
+              <div class="chart-box__inner">
+                <canvas id="chart-calls-made" aria-label="Calls made by week"></canvas>
+                <div class="chart-empty" id="chart-empty-bar" hidden>
+                  <p class="chart-empty__title">No call volume</p>
+                  <p class="chart-empty__hint">No dated contacts in this range.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="weekly-kpi-heading">
+        <h2 id="weekly-kpi-heading" class="section-title">Weekly Performance Metrics</h2>
+        <p class="section-sub">Key outreach and enrollment outcomes for the selected period.</p>
+        <div class="kpi-row kpi-row--icons">
+          <article class="kpi-card kpi-card--rich">
+            <span class="kpi-card__icon kpi-card__icon--phone" aria-hidden="true"></span>
+            <span class="kpi-card__label">Calls Made</span>
+            <span class="kpi-card__value" id="wk-val-calls">—</span>
+            <span class="kpi-card__trend kpi-card__trend--neutral" id="wk-trend-calls">—</span>
+          </article>
+          <article class="kpi-card kpi-card--rich">
+            <span class="kpi-card__icon kpi-card__icon--people" aria-hidden="true"></span>
+            <span class="kpi-card__label">Contact Rate</span>
+            <span class="kpi-card__value" id="wk-val-rate">—</span>
+            <span class="kpi-card__trend kpi-card__trend--neutral" id="wk-trend-rate">—</span>
+          </article>
+          <article class="kpi-card kpi-card--rich">
+            <span class="kpi-card__icon kpi-card__icon--doc" aria-hidden="true"></span>
+            <span class="kpi-card__label">Applications Finished</span>
+            <span class="kpi-card__value" id="wk-val-apps">—</span>
+            <span class="kpi-card__trend kpi-card__trend--neutral" id="wk-trend-apps">—</span>
+          </article>
+          <article class="kpi-card kpi-card--rich">
+            <span class="kpi-card__icon kpi-card__icon--paper" aria-hidden="true"></span>
+            <span class="kpi-card__label">Transcripts Submitted</span>
+            <span class="kpi-card__value" id="wk-val-transcripts">—</span>
+            <span class="kpi-card__trend kpi-card__trend--neutral" id="wk-trend-transcripts">—</span>
+          </article>
+          <article class="kpi-card kpi-card--rich">
+            <span class="kpi-card__icon kpi-card__icon--dollar" aria-hidden="true"></span>
+            <span class="kpi-card__label">Deposits Submitted</span>
+            <span class="kpi-card__value" id="wk-val-deposits">—</span>
+            <span class="kpi-card__trend kpi-card__trend--neutral" id="wk-trend-deposits">—</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel panel--table-block">
+        <div class="table-block__head">
+          <div class="table-block__title-stack">
+            <h2 class="section-title section-title--inline" id="contact-log-heading">
+              Cal Poly Humboldt - Student Contact Log
+            </h2>
+            <p class="section-sub section-sub--tight">
+              Successful student contacts made by outreach experts (includes voicemail and no answer).
+            </p>
+            <p class="table-meta" id="table-meta" aria-live="polite"></p>
+          </div>
+          <aside class="table-block__outcome-mix" aria-labelledby="internal-charts-heading">
+            <h3 id="internal-charts-heading" class="outcome-mix-inline__title">Outcome Mix</h3>
+            <div class="chart-box chart-box--outcome-inline" id="chart-box-outcome">
+              <div class="chart-box__inner">
+                <canvas id="chart-outcome-mix" aria-label="Outcome Mix horizontal bar chart"></canvas>
+                <div class="chart-empty" id="chart-empty-outcome" hidden>
+                  <p class="chart-empty__title">No contacts</p>
+                  <p class="chart-empty__hint">Adjust filters or date range to see outcome mix.</p>
+                </div>
+              </div>
+            </div>
+          </aside>
+          <button type="button" class="btn btn--collapse pdf-exclude" id="btn-collapse" aria-expanded="true" aria-controls="contact-log-body">
+            Collapse
+            <span class="btn--collapse__chev" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="table-toolbar">
+          <div class="table-toolbar__filters">
+            <label class="table-toolbar__label" for="contact-outcome-filter">Outcome</label>
+            <select id="contact-outcome-filter" class="table-toolbar__select" aria-describedby="table-meta">
+              <option value="all" selected>All outcomes</option>
+              <option value="contact">Contact (reached)</option>
+              <option value="voicemail">Voicemail</option>
+              <option value="no_contact">No contact</option>
+            </select>
+          </div>
+          <div class="table-toolbar__export">
+            <button type="button" class="btn btn--primary btn--export pdf-exclude" id="btn-export-csv">
+              Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="table-scroll" id="contact-log-body">
+          <table class="data-table" id="contact-table">
+            <thead>
+              <tr>
+                <th scope="col" data-sort="ref" tabindex="0" role="columnheader">
+                  Reference Number <span class="sort-hint">⇅</span>
+                </th>
+                <th scope="col" data-sort="name" tabindex="0" role="columnheader">
+                  Name of Student <span class="sort-hint">⇅</span>
+                </th>
+                <th scope="col" data-sort="date" tabindex="0" role="columnheader">
+                  Date of Contact <span class="sort-hint">⇅</span>
+                </th>
+                <th scope="col" data-sort="phone" tabindex="0" role="columnheader">
+                  Phone Number <span class="sort-hint">⇅</span>
+                </th>
+                <th scope="col" data-sort="dispKey" tabindex="0" role="columnheader">
+                  Outcome <span class="sort-hint">⇅</span>
+                </th>
+                <th scope="col" data-sort="notes" tabindex="0" role="columnheader">
+                  Notes <span class="sort-hint">⇅</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="contact-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script src="mock-data.js"></script>
+    <script src="slate-dashboard.js"></script>
+  </body>
+</html>
